@@ -30,6 +30,14 @@ else{try{var d=JSON.parse(sessionStorage.getItem("salyant_last_signal_result")||
 dataLayer.push({event:"lp_view",page_type:"ai_search_thank_you"});
 })();
 </script>
-<script src="https://app.cal.com/embed/embed.js" async></script>
-<script>Cal("init","review",{origin:"https://app.cal.com"});Cal.ns.review("inline",{elementOrSelector:"#my-cal-inline-review",calLink:"salyant.co.uk/30min",config:{layout:"month_view"}});</script>
+<script src="https://cal.com/embed.js"></script>
+<script>
+(function(){
+var calLink="salyant.co.uk/30min",utm=new URLSearchParams();
+["utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function(k){try{var v=sessionStorage.getItem("salyant_"+k);if(v)utm.set(k,v)}catch(e){}});
+if(utm.toString())calLink+="?"+utm.toString();
+Cal("init","review",{origin:"https://app.cal.com"});
+Cal.ns.review("inline",{elementOrSelector:"#my-cal-inline-review",calLink:calLink,config:{layout:"month_view"}});
+})();
+</script>
 </body></html>
