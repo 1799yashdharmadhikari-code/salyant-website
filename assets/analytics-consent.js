@@ -44,12 +44,15 @@
   function safePageLocation(raw) {
     try {
       var url = new window.URL(raw || window.location.href);
+      var pathname = url.pathname || '/';
+      // Keep GA4 landing-page paths aligned with the canonical homepage URL.
+      pathname = pathname.replace(/\/index\.html$/i, '/');
       var allowed = new window.URLSearchParams();
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'msclkid'].forEach(function (key) {
         var value = url.searchParams.get(key);
         if (value) allowed.set(key, value);
       });
-      return url.origin + url.pathname + (allowed.toString() ? '?' + allowed.toString() : '');
+      return url.origin + pathname + (allowed.toString() ? '?' + allowed.toString() : '');
     } catch (error) {
       return window.location.origin + window.location.pathname;
     }
