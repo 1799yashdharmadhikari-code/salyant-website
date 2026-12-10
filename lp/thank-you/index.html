@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB" data-gtm-id="">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thank You | Salyant</title><meta name="description" content="Your Salyant Signal check is ready. Review your findings and book a walkthrough.">
+<meta name="robots" content="noindex,nofollow,noarchive"><link rel="canonical" href="https://www.salyant.co.uk/lp/thank-you/">
+<style>
+:root{color-scheme:dark;--bg:#080a0e;--gold:#d4a574;--muted:#a9b0ba;--line:#ffffff20;--teal:#73ccc4}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 4%,#1b3a4c88,transparent 40%),var(--bg);color:#f4f1ec;font:16px/1.65 Inter,system-ui,sans-serif}.wrap{width:min(960px,calc(100% - 32px));margin:auto}.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-weight:900;letter-spacing:.2em;margin:26px 0}.mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font:700 18px Georgia}.card{padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#ffffff12,#ffffff04);box-shadow:0 20px 65px #0007}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;font-weight:850}.card h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.05em;margin:12px 0}.muted{color:var(--muted)}.score{font-size:2.8rem;line-height:1;color:var(--teal);font-weight:950}.issues{padding-left:23px}.issues li{margin:8px 0}.book{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}.book h2{margin:4px 0}.cal{min-height:650px;background:#fff;border-radius:14px;overflow:hidden;margin-top:16px}.footer{padding:23px 0 35px;color:var(--muted);font-size:.77rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:#efd0aa;margin-left:12px}
+</style>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag("consent","default",{ad_storage:"denied",analytics_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
+(function(){var id=document.documentElement.getAttribute("data-gtm-id")||"";if(/^GTM-[A-Z0-9]+$/.test(id)){dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(id);document.head.appendChild(s)}})();
+(function(){var ok=false;try{ok=localStorage.getItem("salyant_lp_consent")==="accepted"}catch(e){}if(ok)gtag("consent","update",{ad_storage:"granted",analytics_storage:"granted",ad_user_data:"granted",ad_personalization:"granted"})})();
+</script>
+</head>
+<body><div class="wrap"><a class="brand" href="/lp/ai-search-audit/"><span class="mark">S</span>SALYANT</a>
+<main class="card"><div class="eyebrow" id="label">Your Signal check</div><h1 id="title">Thanks. Your check is complete.</h1><p class="muted" id="intro">Your score and main findings are shown below. Book a walkthrough if you would like to discuss them.</p>
+<div id="result" hidden><div class="score" id="score"></div><p class="muted" id="grade"></p><h2>Your main findings</h2><ol class="issues" id="issues"></ol><p class="muted" id="site"></p></div>
+<p class="muted" id="missing" hidden>We could not retrieve the result from this browser session. You can still book a review and share your website with us.</p>
+<section class="book"><div class="eyebrow">No obligation</div><h2>Book a 30-minute review</h2><p class="muted">We can walk through your findings and discuss whether the £500 + VAT AI Search Growth Blueprint is appropriate.</p>
+<div class="cal"><div id="my-cal-inline-review"></div></div>
+<p class="muted">Prefer a separate page? <a href="https://cal.com/salyant.co.uk/30min">Open the booking calendar</a>.</p></section>
+</main>
+<footer class="footer"><div>© 2026 Salyant Ltd · Company No. 16837676 · ICO Registered</div><div><a href="/privacy_policy.html">Privacy</a><a href="/terms_conditions.html">Terms</a></div></footer></div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),booked=q.get("booking")==="confirmed"||!!q.get("bookingUid")||!!q.get("uid");
+if(booked){document.getElementById("label").textContent="Booking confirmed";document.getElementById("title").textContent="Your review is booked.";document.getElementById("intro").textContent="Thank you. Cal.com has confirmed your booking.";var id=q.get("bookingUid")||q.get("uid")||"confirmed",key="salyant_booking_conversion_"+id,seen=false;try{seen=sessionStorage.getItem(key)==="1";if(!seen)sessionStorage.setItem(key,"1")}catch(e){}if(!seen)dataLayer.push({event:"booking_confirmed",booking_provider:"cal.com"})}
+else{try{var d=JSON.parse(sessionStorage.getItem("salyant_last_signal_result")||"null");if(d){document.getElementById("result").hidden=false;document.getElementById("score").textContent=(Number(d.score)||0)+"/100";document.getElementById("grade").textContent=d.grade||"Signal result";document.getElementById("site").textContent=d.website||"";(Array.isArray(d.issues)?d.issues:[]).slice(0,3).forEach(function(v){var li=document.createElement("li");li.textContent=String(v);document.getElementById("issues").appendChild(li)})}else document.getElementById("missing").hidden=false}catch(e){document.getElementById("missing").hidden=false}}
+dataLayer.push({event:"lp_view",page_type:"ai_search_thank_you"});
+})();
+</script>
+<script src="https://app.cal.com/embed/embed.js" async></script>
+<script>Cal("init","review",{origin:"https://app.cal.com"});Cal.ns.review("inline",{elementOrSelector:"#my-cal-inline-review",calLink:"salyant.co.uk/30min",config:{layout:"month_view"}});</script>
+</body></html>
