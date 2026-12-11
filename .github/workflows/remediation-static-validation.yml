@@ -50,13 +50,11 @@ jobs:
           git fetch origin main --depth=1
           python - <<'PY'
           import json
-          import re
           import subprocess
           import sys
           import xml.etree.ElementTree as ET
           from html.parser import HTMLParser
           from pathlib import Path
-          from urllib.parse import urlsplit
 
           changed = subprocess.check_output(
               ["git", "diff", "--name-only", "--diff-filter=ACMRT", "origin/main...HEAD"],
@@ -79,7 +77,8 @@ jobs:
                   if tag.lower() == "link" and "canonical" in attrs.get("rel", "").lower().split():
                       self.canonicals.append(attrs.get("href", "").strip())
                   if tag.lower() == "meta" and attrs.get("name", "").lower() == "robots":
-                      if re.search(r"(^|[,\\s])noindex([,\\s]|$)", attrs.get("content", ""), re.I):
+                      robots_tokens = attrs.get("content", "").lower().replace(",", " ").split()
+                      if "noindex" in robots_tokens:
                           self.noindex = True
                   if tag.lower() == "script" and attrs.get("type", "").lower() == "application/ld+json":
                       self._jsonld_buffer = []
@@ -162,7 +161,7 @@ jobs:
                   failures.append(f"{path}: invalid XML: {exc}")
 
           if failures:
-              print("\\n".join(f"- {failure}" for failure in failures), file=sys.stderr)
+              print("\n".join(f"- {failure}" for failure in failures), file=sys.stderr)
               sys.exit(1)
 
           print(
