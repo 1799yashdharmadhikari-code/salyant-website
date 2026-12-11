@@ -1,0 +1,174 @@
+name: Website remediation static validation
+
+on:
+  push:
+    branches:
+      - fix/safe-claims-ga4-normalisation-2026-12-11
+    paths:
+      - "**.html"
+      - "assets/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - ".github/workflows/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "**.html"
+      - "assets/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: HTML, JSON-LD, JavaScript and sitemap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate changed website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          python - <<'PY'
+          import json
+          import re
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "--diff-filter=ACMRT", "origin/main...HEAD"],
+              text=True
+          ).splitlines()
+          html_paths = [Path(p) for p in changed if p.lower().endswith((".html", ".htm"))]
+          js_paths = [Path(p) for p in changed if p.lower().endswith(".js")]
+          sitemap_paths = [Path(p) for p in changed if p == "sitemap.xml"]
+
+          class PageSignals(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.canonicals = []
+                  self.noindex = False
+                  self.jsonld = []
+                  self._jsonld_buffer = None
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = {str(k or "").lower(): (v or "") for k, v in attrs}
+                  if tag.lower() == "link" and "canonical" in attrs.get("rel", "").lower().split():
+                      self.canonicals.append(attrs.get("href", "").strip())
+                  if tag.lower() == "meta" and attrs.get("name", "").lower() == "robots":
+                      if re.search(r"(^|[,\\s])noindex([,\\s]|$)", attrs.get("content", ""), re.I):
+                          self.noindex = True
+                  if tag.lower() == "script" and attrs.get("type", "").lower() == "application/ld+json":
+                      self._jsonld_buffer = []
+
+              def handle_data(self, data):
+                  if self._jsonld_buffer is not None:
+                      self._jsonld_buffer.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self._jsonld_buffer is not None:
+                      self.jsonld.append("".join(self._jsonld_buffer).strip())
+                      self._jsonld_buffer = None
+
+          failures = []
+          noindexed_urls = set()
+
+          for path in html_paths:
+              if not path.is_file():
+                  continue
+              source = path.read_text(encoding="utf-8")
+              parser = PageSignals()
+              try:
+                  parser.feed(source)
+                  parser.close()
+              except Exception as exc:
+                  failures.append(f"{path}: HTML parser error: {exc}")
+                  continue
+
+              if len(parser.canonicals) > 1:
+                  failures.append(f"{path}: found more than one canonical link")
+              for canonical in parser.canonicals:
+                  if canonical and not canonical.startswith(("https://", "http://")):
+                      failures.append(f"{path}: canonical URL is not absolute: {canonical}")
+
+              for index, block in enumerate(parser.jsonld, start=1):
+                  if not block:
+                      failures.append(f"{path}: JSON-LD block {index} is empty")
+                      continue
+                  try:
+                      json.loads(block)
+                  except json.JSONDecodeError as exc:
+                      failures.append(f"{path}: JSON-LD block {index} is invalid: {exc}")
+
+              if parser.noindex:
+                  canonical = next((x for x in parser.canonicals if x), "")
+                  if canonical:
+                      noindexed_urls.add(canonical.rstrip("/"))
+                  else:
+                      noindexed_urls.add("https://www.salyant.co.uk/" + path.name)
+
+          for path in js_paths:
+              if not path.is_file():
+                  continue
+              result = subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
+              if result.returncode:
+                  failures.append(f"{path}: JavaScript syntax check failed: {result.stderr.strip()}")
+
+          for path in sitemap_paths:
+              if not path.is_file():
+                  continue
+              try:
+                  root = ET.parse(path).getroot()
+                  expected_root = "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+                  if root.tag != expected_root:
+                      failures.append(f"{path}: root element is not a standard sitemap urlset")
+                      continue
+                  locs = [
+                      (element.text or "").strip()
+                      for element in root.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
+                  ]
+                  if len(locs) != len(set(locs)):
+                      failures.append(f"{path}: duplicate URL entries found")
+                  for loc in locs:
+                      if not loc.startswith("https://"):
+                          failures.append(f"{path}: non-HTTPS URL in sitemap: {loc}")
+                  sitemap_urls = {url.rstrip("/") for url in locs}
+                  for url in sorted(noindexed_urls & sitemap_urls):
+                      failures.append(f"{path}: noindex page remains in sitemap: {url}")
+              except ET.ParseError as exc:
+                  failures.append(f"{path}: invalid XML: {exc}")
+
+          if failures:
+              print("\\n".join(f"- {failure}" for failure in failures), file=sys.stderr)
+              sys.exit(1)
+
+          print(
+              f"Validated {len(html_paths)} changed HTML file(s), "
+              f"{len(js_paths)} changed JavaScript file(s), "
+              f"{len(sitemap_paths)} changed sitemap file(s)."
+          )
+          print("JSON-LD syntax, canonical uniqueness, JavaScript syntax and sitemap integrity checks passed.")
+          PY
