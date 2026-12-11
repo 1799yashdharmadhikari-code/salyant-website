@@ -119,6 +119,7 @@ h1{font-size:clamp(2.45rem,4.35vw,3.85rem);line-height:1.08;font-weight:800;marg
 .title-gold{background:linear-gradient(100deg,#f6dfbd,#d4a574 60%,#f5d8ae);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-copy{max-width:680px;margin:24px 0 0;color:#c4ccd7;font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.8}
 .hero-copy strong{color:#fff;font-weight:650}
+.workflow-note{max-width:920px;margin:22px auto 20px;padding:18px 20px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.025);color:#bfc9d7;font-size:.92rem;line-height:1.75;text-align:center}
 .offer-chip{display:inline-flex;align-items:center;gap:9px;margin:21px 0 0;padding:9px 14px;border:1px solid rgba(212,165,116,.34);border-radius:999px;background:linear-gradient(110deg,rgba(212,165,116,.12),rgba(255,255,255,.035));color:#f4dfc5;font-size:.76rem;font-weight:750;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.offer-chip b{color:#fff;font-size:.9rem}.hero-points{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0 28px}
 .hero-points span{
   display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(255,255,255,.11);
@@ -145,6 +146,11 @@ h1{font-size:clamp(2.45rem,4.35vw,3.85rem);line-height:1.08;font-weight:800;marg
 }
 .field input::placeholder{color:#758194}
 .field input:focus{border-color:rgba(88,166,255,.8);box-shadow:0 0 0 3px rgba(23,97,176,.2)}
+.website-input{display:flex;align-items:center;min-height:47px;padding-left:13px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(3,7,13,.55);transition:border-color .18s ease,box-shadow .18s ease}
+.website-input:focus-within{border-color:rgba(88,166,255,.8);box-shadow:0 0 0 3px rgba(23,97,176,.2)}
+.website-scheme{flex:none;color:#d5deeb;font-weight:650;letter-spacing:.01em}
+.website-input input{width:100%;min-width:0;min-height:45px;padding:11px 13px 11px 2px;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;color:#fff}
+.website-input input::placeholder{color:#758194}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .consent{display:flex;align-items:flex-start;gap:9px;color:#aeb8c6;font-size:.76rem;line-height:1.5;margin:13px 0}
 .consent input{accent-color:var(--gold);margin-top:3px;flex:none}
@@ -347,7 +353,6 @@ function setConsent(ok){
       <div>
         <p class="kicker">AI-POWERED AUTO SEO · AEO · GEO</p>
         <h1><span class="title-blue">Improve your Google Search rankings</span><br><span class="title-gold">and gain visibility through your firm’s mentions across AI citations and AI-generated responses.</span></h1>
-        <p class="hero-copy">AI-powered SEO, AEO and GEO workflows analyse your website, identify search opportunities and strengthen the structure of your firm’s information—helping Google Search and AI systems better understand what your business offers.</p>
         <div class="offer-chip">90-DAY GROWTH PILOT <span aria-hidden="true">•</span> <b>£349/month + VAT</b> <span aria-hidden="true">•</span> No setup fee</div>
         <div class="hero-points">
           <span>Automated SEO analysis</span>
@@ -368,7 +373,7 @@ function setConsent(ok){
         <form id="form">
           <div class="field">
             <label for="website">Your website</label>
-            <input id="website" type="url" placeholder="https://yourcompany.co.uk" autocomplete="url" required>
+            <div class="website-input"><span class="website-scheme" aria-hidden="true">https://</span><input id="website" type="text" inputmode="url" placeholder="yourcompany.co.uk" autocomplete="url" autocapitalize="none" spellcheck="false" required></div>
           </div>
           <div class="field">
             <label for="email">Work email</label>
@@ -429,6 +434,7 @@ function setConsent(ok){
         <p>Improve how consistently your business, services and supporting information are described across the website, helping generative search systems interpret the context.</p>
       </article>
     </div>
+    <p class="workflow-note">AI-powered SEO, AEO and GEO workflows analyse your website, identify search opportunities and strengthen the structure of your firm’s information—helping Google Search and AI systems better understand what your business offers.</p>
     <div class="value-strip">
       <div class="value-item"><strong>Be easier to understand</strong><span>Clear service pages, useful information and consistent business facts.</span></div>
       <div class="value-item"><strong>Prioritise meaningful fixes</strong><span>Findings mapped to the pages and issues that matter to your business.</span></div>
@@ -552,6 +558,10 @@ function setConsent(ok){
 
   function textOnly(v){return String(v==null?"":v).slice(0,240)}
   var form=document.getElementById("form");
+  var websiteInput=document.getElementById("website");
+  websiteInput.addEventListener("blur",function(){
+    websiteInput.value=websiteInput.value.trim().replace(/^https?:\/\//i,"").replace(/^\/\//,"");
+  });
   form.addEventListener("submit",async function(ev){
     ev.preventDefault();
     var status=document.getElementById("status");
@@ -559,15 +569,20 @@ function setConsent(ok){
     status.className="status";
     status.textContent="";
 
-    var raw=document.getElementById("website").value.trim(),url;
+    var websiteInput=document.getElementById("website");
+    var raw=websiteInput.value.trim(),url;
     try{
-      url=new URL(raw);
-      if(!["http:","https:"].includes(url.protocol)||!url.hostname.includes("."))throw 0;
+      raw=raw.replace(/^https?:\/\//i,"").replace(/^\/\//,"").trim();
+      if(!raw||/\s/.test(raw))throw 0;
+      url=new URL("https://"+raw);
+      if(url.protocol!=="https:"||!url.hostname.includes(".")||url.username||url.password)throw 0;
     }catch(e){
       status.className="status error";
       status.textContent="Enter a valid public website URL beginning with https://.";
       return;
     }
+
+    websiteInput.value=url.host+url.pathname+url.search+url.hash;
 
     var turnstileToken=String(window.salyantSignalTurnstileToken||"").trim();
     if(!turnstileToken){
