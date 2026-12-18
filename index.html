@@ -878,14 +878,15 @@
 </style>
 
 <style id="salyant-card-border-normalisation">
-  :root { --salyant-card-border: rgba(255,255,255,.08); }
+  :root { --salyant-card-border: rgba(226,232,240,.15); }
   .glass-card,
   .glass-panel,
   .service-glass-block,
   .faq-answer-card,
   .faq-search-aside,
   .signal-launch-shell,
-  .signal-float-card {
+  .signal-float-card,
+  .growth-internal-links a {
     box-sizing: border-box;
     border: 1px solid var(--salyant-card-border) !important;
   }
@@ -897,9 +898,90 @@
   .service-glass-block:hover,
   .faq-answer-card:hover,
   .faq-search-aside:hover,
-  .signal-float-card:hover {
+  .signal-float-card:hover,
+  .growth-internal-links a:hover,
+  .growth-internal-links a:focus-visible {
     border-width: 1px !important;
-    border-color: rgba(212,165,116,.28) !important;
+    border-color: rgba(212,165,116,.34) !important;
+  }
+  /* Give the FAQ cards the same clear edge definition as the service cards. */
+  #faq .glass-card {
+    border-color: var(--salyant-card-border) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 8px 24px rgba(0,0,0,.14);
+  }
+</style>
+
+<style id="salyant-homepage-type-and-layout-balance">
+  /* Use one body-copy scale throughout the homepage while retaining small UI labels. */
+  #salyant-signal-launch p:not(.text-xs),
+  #founder-note p,
+  #news p:not(.text-xs),
+  #services p:not(.text-xs):not([class*="text-[10px]"]),
+  #about p,
+  #faq .glass-card p,
+  #seo-spotlight p:not(.text-xs),
+  #ip-spotlight p:not(.text-xs) {
+    font-size: 1rem !important;
+    line-height: 1.7 !important;
+  }
+
+  /* Keep the animated SDR visual's headline and supporting copy in proportion. */
+  #ip-spotlight .sdr-headline {
+    font-size: clamp(1.2rem, 2.6vw, 1.75rem);
+    line-height: 1.18;
+    max-width: 25rem;
+  }
+  #ip-spotlight .sdr-sub {
+    font-size: clamp(.875rem, 1.2vw, .95rem);
+    line-height: 1.6;
+    max-width: 24rem;
+  }
+
+  /* Keep the resource grid aligned to the same content shell as the service cards. */
+  #services .growth-internal-links {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Reduce the oversized gap between the service/resource area and the enterprise section. */
+  #services { padding-bottom: clamp(3.5rem, 6vw, 5rem) !important; }
+  #about { padding-top: clamp(3.5rem, 6vw, 5rem) !important; }
+  #about .max-w-7xl.mx-auto,
+  #services .max-w-7xl.mx-auto {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #about .max-w-7xl.mx-auto > *,
+  #services .max-w-7xl.mx-auto > * {
+    min-width: 0;
+  }
+
+  @media (max-width: 1023px) {
+    html, body { width: 100%; max-width: 100%; }
+    body { overflow-x: clip; }
+    #about .max-w-7xl.mx-auto {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    #about h2 {
+      max-width: 100%;
+      font-size: clamp(2rem, 5.5vw, 3rem) !important;
+      line-height: 1.12;
+      overflow-wrap: break-word;
+    }
+    #about p { max-width: 100%; }
+    #services .growth-internal-links {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    #services { padding-bottom: 3rem !important; }
+    #about { padding-top: 3rem !important; }
+    #services .growth-internal-links {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
 
@@ -1943,6 +2025,7 @@
       </div>
     </div>
 <!-- GROWTH_INTERNAL_LINKS_START -->
+<div class="max-w-7xl mx-auto w-full">
 <div class="growth-internal-links mt-6" aria-label="Related Salyant guides and services">
   <a href="blog-ai-automation-case-study-uk-enterprise.html" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Ai Automation Case Study Uk Enterprise</a>
   <a href="blog-ai-automation-cost-guide-uk-businesses.html" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Ai Automation Cost Guide Uk Businesses</a>
@@ -1955,6 +2038,7 @@
   <a href="#services" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Explore Salyant’s four core AI services</a>
   <a href="#contact" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Book a strategy call</a>
   <a href="#ip-spotlight" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Explore AI-assisted sales and business solutions</a>
+</div>
 </div>
 <!-- GROWTH_INTERNAL_LINKS_END -->
 </section>
