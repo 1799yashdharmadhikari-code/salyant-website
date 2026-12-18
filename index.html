@@ -870,7 +870,7 @@
 .faq-answer-card h3 { font-size:1rem; line-height:1.45; letter-spacing:-.015em; }
 .faq-answer-card p { margin:0; line-height:1.7; }
 .faq-answer-card:last-child { grid-column:1 / -1; width:calc(50% - .5rem); justify-self:center; }
-.growth-internal-links::before { content:"RELATED RESOURCES"; grid-column:1 / -1; color:#d4a574; font-size:.65rem; font-weight:800; letter-spacing:.17em; }
+.growth-internal-links::before { content:"RELATED GUIDES & SERVICES"; grid-column:1 / -1; color:#d4a574; font-size:.65rem; font-weight:800; letter-spacing:.17em; }
 .sdr-demo .sdr-typewrite,.geo-demo .geo-typewrite { display:block; width:100%; max-width:100%; box-sizing:border-box; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
 @media (max-width:960px) { .faq-answers-grid { grid-template-columns:minmax(0,1fr); } .faq-answer-card:last-child { grid-column:auto; width:100%; } }
 @media (max-width:640px) { .founder-note-panel { grid-template-columns:minmax(0,1fr); gap:1rem; } .founder-note-label { gap:.65rem; } .founder-note-mark { font-size:3rem; } .faq-content-shell { width:100%; max-width:100%; } .faq-answer-card { padding:1.25rem !important; border-radius:18px !important; } .featured-workflows-heading { margin-bottom:1.5rem; } }
@@ -982,6 +982,46 @@
     #services .growth-internal-links {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+</style>
+
+<style id="salyant-sales-spotlight-structure-fix">
+  /* The SDR animation must remain contained within its own panel and section. */
+  #ip-spotlight { position:relative; isolation:isolate; }
+  #ip-spotlight .sdr-demo {
+    position:relative;
+    display:block;
+    width:100%;
+    min-width:0;
+    aspect-ratio:4 / 3;
+    overflow:hidden;
+    contain:layout paint;
+  }
+  #ip-spotlight .sdr-scene {
+    position:absolute;
+    inset:0;
+    width:100%;
+    box-sizing:border-box;
+  }
+  #ip-spotlight .sdr-scene > * { max-width:100%; }
+  #ip-spotlight .sdr-headline,
+  #ip-spotlight .sdr-sub {
+    margin-left:auto;
+    margin-right:auto;
+    overflow-wrap:break-word;
+  }
+  #services .growth-internal-links {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    box-sizing:border-box;
+  }
+  #services .growth-internal-links::before { display:block; }
+  @media (max-width:767px) {
+    #ip-spotlight .sdr-demo { aspect-ratio:4 / 3; min-height:250px; }
+    #ip-spotlight .sdr-scene { padding:8% 7% 18%; }
   }
 </style>
 
@@ -1344,8 +1384,7 @@
   </div>
 </section>
 
-<!-- Lat
-
+<!-- Sales Development Spotlight -->
 <section id="ip-spotlight" class="pt-10 pb-8 px-6 relative z-10">
     <div class="max-w-7xl mx-auto">
       <div id="featured-workflows" class="featured-workflows-heading text-center mb-10 reveal">
@@ -2023,9 +2062,7 @@
           <span class="inline-block mt-6 text-sm font-semibold text-salyant-gold">Explore automation →</span>
         </a>
       </div>
-    </div>
 <!-- GROWTH_INTERNAL_LINKS_START -->
-<div class="max-w-7xl mx-auto w-full">
 <div class="growth-internal-links mt-6" aria-label="Related Salyant guides and services">
   <a href="blog-ai-automation-case-study-uk-enterprise.html" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Ai Automation Case Study Uk Enterprise</a>
   <a href="blog-ai-automation-cost-guide-uk-businesses.html" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Ai Automation Cost Guide Uk Businesses</a>
@@ -2039,8 +2076,8 @@
   <a href="#contact" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Book a strategy call</a>
   <a href="#ip-spotlight" class="text-sm text-gray-300 hover:text-white underline-offset-4 hover:underline">Explore AI-assisted sales and business solutions</a>
 </div>
-</div>
 <!-- GROWTH_INTERNAL_LINKS_END -->
+    </div>
 </section>
 
   <!-- Built for the Enterprise -->
