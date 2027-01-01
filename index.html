@@ -2605,6 +2605,7 @@ Cal.config.forwardQueryParams = true;
       } else if (savedConsent === 'accepted') {
         if (typeof window.salyantUpdateAnalyticsConsent === "function") window.salyantUpdateAnalyticsConsent("accepted");
         if (typeof window.salyantLoadAnalytics === "function") window.salyantLoadAnalytics();
+        if (typeof window.salyantLoadAnalytics === "function") window.salyantLoadAnalytics();
       }
 
       if (btnAccept) btnAccept.addEventListener('click', () => {
@@ -2728,5 +2729,6 @@ Cal.config.forwardQueryParams = true;
   </script>
 
   <script src="/assets/sitewide-glass-nav.js?v=20261024-hotfix2" defer></script>
+  <script src="/assets/analytics-consent.js" defer></script>
 </body>
 </html>
